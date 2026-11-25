@@ -243,10 +243,12 @@ def write_asm(text: str) -> list[str]:
     return [sys.executable, "-c", "import sys;open(sys.argv[1], 'w').write(sys.argv[2])", S, text]
 
 
+@pytest.mark.parametrize("directive", [".word", ".4byte"])
 @pytest.mark.parametrize("ending", ["\n", ""])
-def test_the_jumptable_step_biases_the_labels_a_table_holds_as_sed_does(tmp_path, stamprec, ending):
+def test_the_jumptable_step_biases_the_labels_a_table_holds_as_sed_does(tmp_path, stamprec, ending, directive):
+    assembly = ASM.replace(".word", directive) + ending
     program = [
-        *write_asm(ASM + ending),
+        *write_asm(assembly),
         "&&",
         "@jumptable",
         S,
@@ -262,8 +264,8 @@ def test_the_jumptable_step_biases_the_labels_a_table_holds_as_sed_does(tmp_path
     done, files = both(tmp_path, stamprec, "stale", "", "0x8", [*program[:-4], "&&", *MAKE])
     assert done.returncode == 0, done.stderr
     sed = subprocess.run(
-        ["sed", "-E", r"s/^([ \t]*\.word[ \t]+[.$]L[0-9]+)[ \t]*$/\1-0x80000000/"],
-        input=(ASM + ending).encode(),
+        ["sed", "-E", rf"s/^([ \t]*\{directive}[ \t]+[.$]L[0-9]+)[ \t]*$/\1-0x80000000/"],
+        input=assembly.encode(),
         capture_output=True,
     )
     assert files[S] == sed.stdout and b"-0x80000000" in sed.stdout

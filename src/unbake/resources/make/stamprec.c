@@ -412,7 +412,7 @@ static int compile(char **w) {
     return spawn(w, 0);
 }
 
-/* a jump table entry `.word .L12` of the assembly holds its label's address less BASE (cc_cache.jump_table) */
+/* a jump table entry (`.word .L12` or `.4byte .L12`) holds its label's address less BASE (cc_cache.jump_table) */
 static int jump_table(const char *path, const char *base) {
     long size = 0, lines = 0, i, from = 0, to = 0, at, digits;
     char *d = slurp(path, &size), *o;
@@ -423,13 +423,15 @@ static int jump_table(const char *path, const char *base) {
     o = malloc((size_t)size + (size_t)(lines + 1) * add + 1);
     if (!o) { free(d); return 1; }
     for (i = 0; i <= size; i++) {
-        long end, p, q;
+        long end, p, q, directive_size = 0;
         if (i < size && d[i] != '\n') continue;
         end = i;
         p = from;
         while (p < end && (d[p] == ' ' || d[p] == '\t')) p++;
-        if (end - p >= 5 && !memcmp(d + p, ".word", 5)) {
-            p += 5;
+        if (end - p >= 5 && !memcmp(d + p, ".word", 5)) directive_size = 5;
+        else if (end - p >= 6 && !memcmp(d + p, ".4byte", 6)) directive_size = 6;
+        if (directive_size) {
+            p += directive_size;
             q = p;
             while (q < end && (d[q] == ' ' || d[q] == '\t')) q++;
             if (q > p && q + 1 < end && (d[q] == '.' || d[q] == '$') && d[q + 1] == 'L') {

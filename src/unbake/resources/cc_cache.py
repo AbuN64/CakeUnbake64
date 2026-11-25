@@ -684,12 +684,12 @@ def is_file(path: str) -> bool:
 
 
 def jump_table(path: str, base: str) -> int:
-    """A jump table entry `.word .L12` of the assembly holds its label's address less BASE (a hex number)."""
+    """A jump table entry such as `.word .L12` or `.4byte .L12` holds its label's address less BASE (a hex number)."""
     import re
 
     text = read(path)
     made = re.sub(
-        rb"^([ \t]*\.word[ \t]+[.$]L[0-9]+)[ \t]*$", lambda m: m[1] + b"-0x" + base.encode(), text, flags=re.M
+        rb"^([ \t]*\.(?:word|4byte)[ \t]+[.$]L[0-9]+)[ \t]*$", lambda m: m[1] + b"-0x" + base.encode(), text, flags=re.M
     )
     if made != text:
         write(path, made)
