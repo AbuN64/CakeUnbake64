@@ -158,6 +158,29 @@ def test_the_link_places_the_window_at_its_vram_inside_the_bin(tmp_path):
     assert 'ASSERT(SIZEOF(.dbg_earlier_2400) <= 0x80, "ROM extent: dbg_earlier_2400")' in script
 
 
+@pytest.mark.parametrize(
+    ("rom", "vma"),
+    [(0x1FD550, 0x101FD550), (0x15A9D0, 0x1015A9D0)],
+)
+def test_rom_only_asset_tail_has_a_separate_link_vma(tmp_path, rom, vma):
+    main, asset, _ = ROWS
+    window = {"rom": rom - 4, "end": rom, "delta": DELTA}
+    rows = [
+        main,
+        dict(asset, earlier_build=[window]),
+        {"name": asset["name"], "rom": rom, "vram": vma, "kind": "bin"},
+        {"name": "end", "rom": rom + 0x100, "kind": "bin"},
+    ]
+    config = make(tmp_path, rows)
+    tree = Tree("d", (), {})
+    script = build.linker(config, tree).decode()
+    assert ".dbg 0x00002000 : AT(0x2000)" in script
+    assert f".dbg_{rom:X} 0x{vma:08X} : AT(0x{rom:X}) SUBALIGN(1)" in script
+    assert f"assets/dbg_{rom:X}.bin.o(.data)" in script
+    yaml = build.splat_yaml(config, "us", tree).decode()
+    assert f"  - name: dbg_{rom:X}\n    type: bin\n    start: 0x{rom:X}\n  -" in yaml
+
+
 DOC = {
     "schema": 1,
     "blob": {

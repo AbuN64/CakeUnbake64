@@ -866,13 +866,14 @@ def _image_bounds(config: Config, v: str) -> list[str]:
 
 
 def _header(name: str, by: Mapping[str, Segment], names: Sequence[str]) -> list[str]:
-    """`.seg vram : AT(rom)` and the brace: one line, or an `#if` ladder when versions place the segment apart."""
+    """Place the section at its declared VMA, including binaries, with its ROM offset as the load address."""
     groups: dict[str, list[str]] = {}
     for v in names:
         s = by[v]
         kind = " (INFO)" if s.address_space != "main" else ""
-        at = f"0x{s.rom if s.vram is None else s.vram:08X}{kind} : AT(0x{s.rom:X}) SUBALIGN(1)"
-        groups.setdefault(f"    .{name} {at}", []).append(v)
+        vma = s.rom if s.vram is None else s.vram
+        header = f"    .{name} 0x{vma:08X}{kind} : AT(0x{s.rom:X}) SUBALIGN(1)"
+        groups.setdefault(header, []).append(v)
     if len(groups) == 1:
         return [next(iter(groups)), "    {"]
     out: list[str] = []
