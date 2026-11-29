@@ -15,7 +15,7 @@ from typing import Any, NamedTuple
 
 from abucache import memo, stages
 
-from unbake import blobs, fakematch, linkfill, platform, present, rescore, store
+from unbake import blobs, fakematch, linkfill, mapfill, platform, present, rescore, store
 from unbake import config as configuration
 from unbake.contracts import Finding, Json, Refusal, sha256_file
 
@@ -638,10 +638,35 @@ def layers(config: Any, tree: Any, v: str) -> Json:
     return spans
 
 
+def _linked_fill(config: Any, tree: Any, rows: tuple[Credit, ...]) -> dict[str, tuple[int, int]]:
+    project = config.project
+    result = {}
+    for version, parts in partitions(config, tree).items():
+        folder = Path(project.root) / configuration.root("build") / version
+        path = folder / f"{project.name}.map"
+        image_path = folder / f"{project.name}.z64"
+        if not path.is_file() or not image_path.is_file():
+            continue
+        image = image_path.read_bytes()
+        if len(image) != parts["rom_size"]:
+            raise Refusal(Finding("report.map_image", "Linked image size differs from ROM size", versions=(version,)))
+        with path.open(errors="replace") as lines:
+            fill = mapfill.zero_spans(lines, image)
+        exact = blobs.merge(
+            (row.member.rom, row.member.rom + row.data + row.platform)
+            for row in rows
+            if row.version == version and row.data and row.exact and row.member.rom is not None
+        )
+        result[version] = mapfill.data_fill(fill, parts["spans"]["data"], exact)
+    return result
+
+
 def _versions(config: Any, tree: Any, totals: Buckets) -> dict[str, Json]:
     held = accounts(config, tree)
-    three = _states(config, tree, None, credits(config, tree))["versions"]  # fuzzy is a state, never a score
-    for v, b in totals.items():  # one accounting: every README, svg and progress.json number is the three-state count
+    rows = credits(config, tree)
+    three = _states(config, tree, None, rows)["versions"]  # fuzzy is a state, never a score
+    fill = _linked_fill(config, tree, rows)
+    for v, b in totals.items():  # the ROM partition and linked data bar share the same credit rows
         if v in three:
             t = three[v]
             for kind in ("code", "functions"):
@@ -659,6 +684,8 @@ def _versions(config: Any, tree: Any, totals: Buckets) -> dict[str, Json]:
                 data_none=t["data"]["none"],
                 data_total=sum(t["data"].values()),
             )
+        if v in fill:
+            b["data_fill"], b["data_matched_fill"] = fill[v]
     return {v: {**_tally(b), **held.get(v, {})} for v, b in totals.items()}
 
 
@@ -739,6 +766,13 @@ def _linker_fill(bucket: Json, counted: bool) -> str:
     return f", linker fill {bucket['linker_fill_total']:,} bytes{unknown}"
 
 
+def _linked_data_line(bucket: Json, cells: int) -> str:
+    fill = bucket.get("data_fill", 0)
+    matched = bucket["data_matched"] - bucket.get("data_matched_fill", 0)
+    line = _bar("data".ljust(9), matched, matched, bucket["data_total"] - fill, cells)
+    return line + (f", linker fill {fill:,} bytes" if fill else "")
+
+
 def _rom_sha256(config: Any, version: str) -> str:
     path = configuration.rom(config.project, version)
     return memo.memo(("rom-sha256", str(path)), lambda: sha256_file(path))
@@ -795,7 +829,12 @@ def readme(text: str, config: Any, report: Json) -> str:
             header = f"| {v}" + (f" ({details})" if details else "") + "."
             header += f" {meta['description']}" if meta.get("description") else ""
             header += f" SHA256 `{_rom_sha256(config, v)}` |"
-            rows = [_line(k.ljust(9), versions[v], cells, k) for k in ("code", "data", "functions")]
+            bucket = versions[v]
+            rows = [
+                _line("code".ljust(9), bucket, cells, "code"),
+                _linked_data_line(bucket, cells),
+                _line("functions".ljust(9), bucket, cells, "functions"),
+            ]
             if "rom_size" in versions[v]:
                 rows.append(_blobs_line("blobs".ljust(9), versions[v], cells))
             blocks.append(header + "\n|---|\n| <pre><code>" + "</code><br><code>".join(rows) + "</code></pre> |")
