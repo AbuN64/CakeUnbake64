@@ -15,6 +15,7 @@ import fixture
 import pytest
 
 from unbake import __version__, adapters, build, compilerrors, symbols, tree
+from unbake import config as configuration
 from unbake.contracts import FileFacts, NativeResult, Refusal, Segment
 from unbake.resources import cc_cache
 from unbake.tree import Module, Tree
@@ -363,6 +364,29 @@ def test_makefile_variable_blocks(tmp_path):
     assert "PATCHES" not in text and " dd " not in text
 
 
+def test_the_makefile_names_each_versions_folder_and_defaults_it_to_the_id(tmp_path, monkeypatch):
+    monkeypatch.setattr(configuration, "_FOLDERS", {})
+    lines = build.makefile(make_config(tmp_path)).decode().splitlines()
+    assert "VDIR_us := us" in lines and "VDIR_eu-1 := eu-1" in lines
+    configuration.use_folders({"us": {"folder": "Us"}, "eu-1": {}})
+    lines = build.makefile(make_config(tmp_path)).decode().splitlines()
+    assert "FACTS := versions" in lines and "VDIR_us := Us" in lines and "VDIR_eu-1 := eu-1" in lines
+    text = (Path(build.__file__).parent / "resources/templates/Makefile.in").read_text()
+    assert "$(FACTS)/$*/" not in text and "$(FACTS)/$(v)/" not in text and "$(FACTS)/%/" not in text
+
+
+def test_splat_yaml_reads_the_symbols_of_the_folder_a_version_names(tmp_path, monkeypatch):
+    monkeypatch.setattr(configuration, "_FOLDERS", {})
+    config = make_config(tmp_path)
+    plain = build.splat_yaml(config, "us", make_tree(both("src/a.c", "f_1"))).decode()
+    assert 'symbol_addrs_path: "versions/us/symbol_addrs.txt"' in plain
+    configuration.use_folders({"us": {"folder": "Us"}})
+    (tmp_path / "versions/Us").mkdir()
+    (tmp_path / "versions/Us/symbol_addrs.txt").touch()
+    named = build.splat_yaml(config, "us", make_tree(both("src/a.c", "f_1"))).decode()
+    assert 'symbol_addrs_path: "versions/Us/symbol_addrs.txt"' in named
+
+
 def test_a_file_rows_preprocessor_flags_reach_cpp_not_the_compiler(tmp_path):
     config = make_config(tmp_path, {"src/a.c": FileFacts(cflags=("-UF3DEX_GBI_2", "-D", "X=1", "-G8"))})
     lines = build.makefile(config).decode().splitlines()
@@ -627,7 +651,7 @@ def test_text_sizes_give_each_object_its_code_up_to_the_next_owned_bytes(tmp_pat
 
 def test_the_makefile_cuts_a_zero_tail_of_text_and_spells_what_the_assembler_would_change(tmp_path):
     text = build.makefile(make_config(tmp_path)).decode()
-    assert "-include $(VERSIONS:%=$(FACTS)/%/text_sizes.mk)" in text
+    assert "-include $(foreach v,$(VERSIONS),$(FACTS)/$(VDIR_$(v))/text_sizes.mk)" in text
     assert text.count("$(Q)$(if $(TEXTSIZE),$(TRIM_TEXT) $@ $(TEXTSIZE))") == 1  # assembled objects
     assert "$(call shq,$(TEXTSIZE))" in text  # compiled ones: the object helper trims them when they compile
     assert "(ld|sd|ldl|ldr|sdl|sdr|lld|scd|ddiv|ddivu)" in text and "1000[0-9A-F]{4}" in text
@@ -1069,7 +1093,8 @@ def test_extract_rewrites_each_data_piece_as_its_rom_slice_keeping_labels(tmp_pa
         '.include "macro.inc"\n\ndlabel d_1\n/* 1010 80200410 10111213 */ .word 0x10111213\ndlabel d_2\n'
         "/* 1014 80200414 1415 */ .short 0x1415\n"
     )
-    assert fixture.program([adapters.make_tool("fill_data.py"), "asm", "roms", "versions", "us"], work).returncode == 0
+    fill = [adapters.make_tool("fill_data.py"), "asm", "roms", "versions/us", "us"]
+    assert fixture.program(fill, work).returncode == 0
     assert (work / "asm/us/data/main/d_1.s").read_text().splitlines() == [
         '.include "macro.inc"',
         "dlabel d_1",

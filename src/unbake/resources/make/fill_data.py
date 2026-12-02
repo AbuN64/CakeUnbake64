@@ -5,10 +5,10 @@ import os
 import re
 import sys
 
-asm, roms, facts, v = sys.argv[1:5]  # the layout's asm, roms and versions roots (Makefile ASM, ROMS, FACTS)
+asm, roms, facts, v = sys.argv[1:5]  # the layout's asm and roms roots (Makefile ASM, ROMS) and the version's facts folder
 rom = open("%s/baserom.%s.z64" % (roms, v), "rb").read()
 rows = []
-for line in open("%s/%s/splat.yaml" % (facts, v)):
+for line in open("%s/splat.yaml" % facts):
     m = re.match(r"\s+- \[0x([0-9A-Fa-f]+)(?:, (\w+), (\S+))?\]", line) or re.match(
         r"\s+start: 0x([0-9A-Fa-f]+)()()", line
     )

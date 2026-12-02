@@ -2,8 +2,9 @@
 
 An address table is words the older link left that are addresses of the older build (jump tables, handler lists).
 The proof rule: a span is typed only when every word is zero (a null pointer) or an address in the RAM window that
-is exactly the address of a symbol of the older build's reconstructed layout (`versions/<v>/earlier_build_symbols.txt`,
-the symbols OLD-DATA and OLD-RODATA typed). One word that is no address, or an address no symbol has, refuses the whole
+is exactly the address of a symbol of the older build's reconstructed layout (`earlier_build_symbols.txt` in the
+folder config.toml names for v under the versions root, `versions/<v>/` by default; the symbols OLD-DATA and
+OLD-RODATA typed). One word that is no address, or an address no symbol has, refuses the whole
 span with the span and that word: a table is never half typed and no word is emitted raw. The rule names no version:
 a version is a ROM and its older-build symbols, and a table both versions hold has one body and one source.
 

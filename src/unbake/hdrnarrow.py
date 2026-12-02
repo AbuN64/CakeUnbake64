@@ -605,7 +605,7 @@ def narrow_command(params: dict[str, Any]) -> dict[str, Any]:
     versions = list(params.get("version") or ()) or sorted(
         p.name
         for p in (root / configuration.root("build")).iterdir()
-        if p.is_dir() and (root / configuration.root("versions") / p.name).is_dir()
+        if p.is_dir() and (root / configuration.version_dir(p.name)).is_dir()
     )
     out: dict[str, Any] = {"against": against, "headers": headers, "versions": {}, "skip_headers": [], "applied": False}
     if not headers:
@@ -675,7 +675,7 @@ def resign(root: Path, headers: Sequence[str], before: dict[str, list[Any]]) -> 
     versions = sorted(
         p.name
         for p in (root / configuration.root("build")).iterdir()
-        if p.is_dir() and (root / configuration.root("versions") / p.name).is_dir()
+        if p.is_dir() and (root / configuration.version_dir(p.name)).is_dir()
     )
     digest = _digester(root)
 

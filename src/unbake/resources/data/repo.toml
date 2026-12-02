@@ -21,7 +21,7 @@ platform = "config/platform.toml"
 blobs = "config/blobs.toml"
 prose = ["config/sweep.toml"]
 
-# splat options init writes into each versions/<version>/<name>.yaml (placeholders {version} {name} {rom}).
+# splat options init writes into each versions/<version>/<name>.yaml (placeholders {version} {version_dir} {name} {rom}).
 [splat.options]
 base_path = "../.."
 target_path = "{rom}"
@@ -30,7 +30,7 @@ asm_path = "asm/{version}"
 src_path = "src"
 build_path = "build/{version}"
 asset_path = "asm/{version}/assets"
-symbol_addrs_path = "versions/{version}/symbol_addrs.txt"
+symbol_addrs_path = "{version_dir}/symbol_addrs.txt"
 ld_script_path = "build/{version}/splat.ld"
 generated_asm_macros_directory = "asm/{version}"
 undefined_funcs_auto_path = "build/{version}/undefined_funcs_auto.txt"

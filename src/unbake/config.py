@@ -245,6 +245,31 @@ def root(kind: str) -> str:
     return (_ROOTS.get(kind) or (load_resource("repo.toml")["layout"][f"{kind}_root"],))[0]
 
 
+_FOLDERS: dict[str, str] = {}  # the loaded project's version id -> the folder its config.toml names (absent: the id)
+
+
+def version_folder(version: str) -> str:
+    """The folder name of one version under the versions root: the `folder` its [version] table names, else its id."""
+    return _FOLDERS.get(version, version)
+
+
+def version_dir(version: str) -> str:
+    """The project-relative folder of one version's facts (splat.yaml, symbol_addrs.txt): the versions root and the
+    version's folder. Nothing spells the folder from the raw id."""
+    return f"{root('versions')}/{version_folder(version)}"
+
+
+def version_of(folder: str) -> str:
+    """The version id whose folder under the versions root is FOLDER; a folder no version names is its own id."""
+    return next((v for v, f in _FOLDERS.items() if f == folder), folder)
+
+
+def use_folders(rows: Mapping[str, Any]) -> None:
+    """Make the `folder` of each [version] table in ROWS the folders `version_dir` answers (none spelled: the id)."""
+    _FOLDERS.clear()
+    _FOLDERS.update({vid: row["folder"] for vid, row in rows.items() if row.get("folder", vid) != vid})
+
+
 def use_layout(rows: Mapping[str, Any]) -> tuple[str, ...]:
     """Make ROWS (a whole [layout]) the roots `source_roots`, `header_roots` and `root` answer; its source roots."""
     _ROOTS["source_roots"], _ROOTS["header_roots"] = tuple(rows["source_roots"]), tuple(rows["header_roots"])
@@ -615,6 +640,12 @@ def load_project(
     bad = partial(_bad, "project", origins=origins)
     layout_rows = {**load_resource("repo.toml")["layout"], **document.get("layout", {})}
     roots = use_layout(layout_rows)
+    use_folders(table)
+    folders: dict[str, str] = {}
+    for vid in versions:
+        folder = table[vid].get("folder", vid)
+        if folders.setdefault(folder, vid) != vid:
+            problems.append(bad(f"version.{vid}.folder", f"{folder} is also the folder of {folders[folder]}"))
     if names_from not in versions:
         problems.append(bad("names_from", f"{names_from} is not a [version] table"))
     readme_map = document.get("readme_map")

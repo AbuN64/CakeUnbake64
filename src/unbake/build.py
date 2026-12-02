@@ -385,6 +385,7 @@ def makefile(config: Config) -> bytes:
             f"BUILD := {configuration.root('build')}",
             f"ROMS := {configuration.root('roms')}",
             f"FACTS := {configuration.root('versions')}",
+            *(f"VDIR_{v} := {configuration.version_folder(v)}" for v in project.versions),
             f"HEADER_ROOT := {configuration.header_roots()[0]}",
             f"SOURCE_LIST := {','.join(configuration.source_roots())}",
             f"TOOLCHAIN := {_key(project.toolchain)}",
@@ -958,7 +959,12 @@ def splat_yaml(config: Config, v: str, held: Tree) -> bytes:
         project = config.project
         row = configuration.toolchain(project.toolchain)
         cuts = versions.segments(config, v)
-        placeholders = {"version": v, "name": project.name, "rom": f"{configuration.root('roms')}/baserom.{v}.z64"}
+        placeholders = {
+            "version": v,
+            "version_dir": configuration.version_dir(v),
+            "name": project.name,
+            "rom": f"{configuration.root('roms')}/baserom.{v}.z64",
+        }
         out = [f"# {_GENERATED}", "options:"]
         for key, value in _REPO["splat"]["options"].items():
             text = value.format(**placeholders) if isinstance(value, str) else value

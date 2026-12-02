@@ -757,6 +757,44 @@ def test_config_toml_repo_declares_the_generated_paths_and_their_one_command(tmp
             _load(tmp_path, RW + "\n[repo]\n" + bad + "\n")
 
 
+def _named_folder(text: str, version: str, folder: str) -> str:
+    return text.replace(f"[version.{version}]\n", f'[version.{version}]\nfolder = "{folder}"\n')
+
+
+def test_a_version_folder_defaults_to_the_version_id(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(configuration, "_FOLDERS", {})
+    _load(tmp_path, RW)
+    assert configuration.version_folder("us-rev1") == "us-rev1"
+    assert configuration.version_dir("us-rev1") == "versions/us-rev1"
+    assert configuration.version_dir("us") == "versions/us"
+    assert configuration.version_of("us-rev1") == "us-rev1"
+
+
+def test_config_toml_names_the_folder_of_a_version(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(configuration, "_FOLDERS", {})
+    monkeypatch.setattr(configuration, "_ROOTS", {})
+    text = _named_folder(RW, "us-rev1", "UsRev1")
+    project = _load(tmp_path, text)
+    assert project.versions == ("us", "us-rev1")
+    assert configuration.version_folder("us-rev1") == "UsRev1"
+    assert configuration.version_dir("us-rev1") == "versions/UsRev1"
+    assert configuration.version_dir("us") == "versions/us"
+    assert configuration.version_of("UsRev1") == "us-rev1"
+    assert configuration.version_of("us") == "us"
+    # a root renamed with the layout is followed by the folder
+    _load(tmp_path, text + '\n[layout]\nversions_root = "Versions"\n')
+    assert configuration.version_dir("us-rev1") == "Versions/UsRev1"
+    assert configuration.version_dir("us") == "Versions/us"
+
+
+def test_a_version_folder_is_one_name_no_other_version_holds(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(configuration, "_FOLDERS", {})
+    twice = _named_folder(RW, "us-rev1", "us")
+    assert _keys(_refusal(_load, tmp_path, twice)) == {"config.file"}
+    for bad in ("a/b", "..", "."):
+        assert _keys(_refusal(_load, tmp_path, _named_folder(RW, "us", bad))) == {"config.schema"}
+
+
 def test_a_row_directory_must_sit_under_a_configured_source_root() -> None:
     assert configuration._folder("sdk/libx/") is False
     assert configuration._folder("sdk/libx/", True, ("src", "sdk")) is True

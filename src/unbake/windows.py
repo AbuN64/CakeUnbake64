@@ -26,7 +26,7 @@ def is_window(name: str) -> bool:
 def symbols_path(version: str) -> str:
     from unbake import config  # config imports this module
 
-    return f"{config.root('versions')}/{version}/earlier_build_symbols.txt"
+    return f"{config.version_dir(version)}/earlier_build_symbols.txt"
 
 
 def vram_of(window: Mapping[str, Any]) -> int:

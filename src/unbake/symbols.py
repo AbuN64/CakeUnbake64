@@ -60,13 +60,13 @@ def inside_data(kind: str, vram: int) -> bool:
 
 # ---------------------------------------------------------------- the facts
 def path(version: str) -> str:
-    return f"{configuration.root('versions')}/{version}/symbol_addrs.txt"
+    return f"{configuration.version_dir(version)}/symbol_addrs.txt"
 
 
 def aliases_path(version: str) -> str:
     """The facts splat never reads: a second name at an address symbol_addrs.txt already names, or a name a C file
     defines inside bytes splat sees as one piece. The tree, the report and the link read them like symbol_addrs."""
-    return f"{configuration.root('versions')}/{version}/aliases.txt"
+    return f"{configuration.version_dir(version)}/aliases.txt"
 
 
 def earlier_path(version: str) -> str:
