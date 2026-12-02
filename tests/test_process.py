@@ -220,6 +220,26 @@ def test_large_stdin_and_both_streams(tmp_path, redirect):
         assert result.stdout == payload
 
 
+@pytest.mark.parametrize("other_thread, children_file", [(False, True), (False, False), (True, True)])
+def test_child_snapshot_uses_the_task_list_in_one_thread(tmp_path, monkeypatch, other_thread, children_file):
+    task = tmp_path / str(os.getpid())
+    task.mkdir()
+    if other_thread:
+        (tmp_path / "other").mkdir()
+    if children_file:
+        (task / "children").write_bytes(b"101 102 ")
+    fallback = Mock(return_value=[SimpleNamespace(pid=103)])
+    monkeypatch.setattr(process, "_TASKS", tmp_path)
+    monkeypatch.setattr(process.psutil, "Process", lambda: SimpleNamespace(children=fallback))
+
+    if children_file and not other_thread:
+        assert process._children() == {101, 102}
+        fallback.assert_not_called()
+    else:
+        assert process._children() == {103}
+        fallback.assert_called_once_with()
+
+
 def test_a_grandchild_the_child_leaves_behind_is_killed_and_reaped_by_us(tmp_path, monkeypatch):
     real_wait4, reaped = process.os.wait4, []
 

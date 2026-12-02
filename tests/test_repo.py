@@ -294,6 +294,33 @@ def test_setup_captures_once(world):
     world.progress.assert_called_once()
 
 
+def test_setup_selects_one_version_before_extracting_or_capturing(tmp_path, monkeypatch, toolchains):
+    root = fixture.project(tmp_path)
+    config = configuration.load(root, fixture.host(tmp_path))
+    called = []
+
+    def extracting(scoped):
+        called.append(scoped)
+        return False
+
+    def prepare(scoped, params):
+        assert params["no_make"] is True
+        assert scoped is called[0] and scoped.digest != config.digest
+        assert scoped.project.digest != config.project.digest
+        assert scoped.project.names_from == "b"
+        assert scoped.project.versions == ("b",)
+        assert scoped.project.version == {"b": config.project.version["b"]}
+        return {"version": scoped.project.names_from}
+
+    monkeypatch.setattr(repo, "_extracting", extracting)
+    monkeypatch.setattr(repo, "_setup", prepare)
+    assert repo.setup(config, {"version": "b"}) == {"version": "b"}
+    assert config.project.versions == ("a", "b")
+    with pytest.raises(Refusal, match="not a configured version"):
+        repo.setup(config, {"version": "unknown"})
+    assert len(called) == 1
+
+
 @pytest.mark.parametrize("commit", ["43bb0bee" + "0" * 32, "f" * 40, ""])
 def test_setup_passes_with_a_bare_abucache_requirement_and_any_installed_abucache_commit(world, monkeypatch, commit):
     """unbake names abucache bare and installers resolve the landed commit: setup never compares the installed

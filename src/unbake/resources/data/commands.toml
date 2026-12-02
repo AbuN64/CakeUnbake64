@@ -18,10 +18,11 @@ params = [
 ]
 
 [command.setup]
-help = "Install toolchains, extract every version, write the generated files and check that every version links to its ROM; one pass, uncommitted."
+help = "Install toolchains, extract ROMs and generate build files. By default check every version against its ROM."
 handler = "repo.setup"
 params = [
   { name = "no-make", kind = "flag", type = "str", required = false, multiple = false, help = "prepare only (toolchains, extraction, generated files): the caller builds and runs unbake verify itself" },
+  { name = "version", kind = "option", type = "str", required = false, multiple = false, help = "prepare this version in a private build tree" },
   { name = "rewrite-host", kind = "flag", type = "str", required = false, multiple = false, help = "first rewrite the host file's tools table: drop retired tool keys (n64link) and write the current tools, installing abumas into the toolchains root; the host file is never edited by hand" },
 ]
 

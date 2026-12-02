@@ -9,7 +9,8 @@ import fixture
 import pytest
 from abucache import memo, pool
 
-from unbake import api, store, tree
+from unbake import api, repo, store, tree
+from unbake import config as configuration
 from unbake.contracts import Config, Refusal
 
 pytestmark = pytest.mark.usefixtures("toolchains")  # the parse runs the toolchain row's preprocess template
@@ -23,6 +24,27 @@ def _inline(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def edit(config: Config, path: str, text: str) -> None:
     (config.project.root / path).write_text(text)
+
+
+def test_a_selected_version_preserves_its_parse_rows(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    path = "src/main/c_func.c"
+    text = "#if defined(VERSION_B)\nint b_only(void) { return 1; }\n#else\nint a_only;\n#endif\n"
+    root = fixture.project(tmp_path, sources={path: text})
+    config = configuration.load(root, fixture.host(tmp_path))
+    blobs = {path: text.encode()}
+    jobs = tree._jobs(config, blobs)
+    rows = tree._parse_all(config, blobs, jobs, tree._inputs_of(config, blobs, jobs, {}))
+
+    def prepare(scoped: Config, _params: dict) -> dict:
+        selected = tree._jobs(scoped, blobs)
+        inputs = tree._inputs_of(scoped, blobs, selected, {})
+        assert selected == [(path, "b")]
+        assert tree._parse_all(scoped, blobs, selected, inputs) == [rows[jobs.index((path, "b"))]]
+        return {}
+
+    monkeypatch.setattr(repo, "_extracting", lambda _: False)
+    monkeypatch.setattr(repo, "_setup", prepare)
+    repo.setup(config, {"version": "b"})
 
 
 def test_ownership(tmp_path: Path) -> None:

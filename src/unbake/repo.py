@@ -12,7 +12,7 @@ import shutil
 import tarfile
 from collections import Counter
 from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from functools import cache
 from pathlib import Path
 from string import Template
@@ -1776,6 +1776,25 @@ def setup(config: Config, params: Json) -> Json:
     makes again, so it runs under the tree lock held exclusively: a tree copied from this one (a stamp or lane seed
     holds the lock shared) never gets a half-written extraction (10-25: a seed copied during a pool refresh lacked
     build/de/undefined_syms_auto.txt and every link of the stamp failed). The tree lock comes before the store lock."""
+    if (version := params.get("version")) is not None:
+        project = config.project
+        if version not in project.versions:
+            raise Refusal(
+                Finding(
+                    "config.file",
+                    f"{version} is not a configured version",
+                    action=f"choose {', '.join(project.versions)}",
+                )
+            )
+        project = replace(
+            project,
+            versions=(version,),
+            version={version: project.version[version]},
+            names_from=version,
+            digest=digest((project.digest, version)),
+        )
+        config = replace(config, project=project, digest=digest((config.digest, version)))
+        params = {**params, "no_make": True}
     if not _extracting(config):
         return _setup(config, params)
     with treelock.hold(config.project.root, exclusive=True, who="unbake setup (extracting)"):

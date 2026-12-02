@@ -40,10 +40,18 @@ def _subreaper() -> None:
 
 _LIVE: set[int] = set()  # the children of the runs in flight, under _GUARD together with every look at our children
 _GUARD = Lock()
+_TASKS = Path("/proc/self/task")
 
 
 def _children() -> set[int]:
     """The pids of our children, zombies included: what we started and what the subreaper adopted."""
+    own = str(os.getpid())
+    try:
+        # With one thread, no other thread can reap a child while this snapshot is read.
+        if os.listdir(_TASKS) == [own]:
+            return {int(pid) for pid in (_TASKS / own / "children").read_bytes().split()}
+    except OSError:
+        pass
     return {child.pid for child in psutil.Process().children()}
 
 
