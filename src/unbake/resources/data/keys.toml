@@ -580,6 +580,10 @@ sentence = "the ROM bytes are not counted exactly once: a byte is credited twice
 owner = "progress"
 sentence = "published progress needs the ROM partition for every version"
 
+[key."report.map_image"]
+owner = "report"
+sentence = "linked image size differs from the ROM size"
+
 [key."build.failed"]
 owner = "build"
 sentence = "make failed and its previous matched credit is revoked"

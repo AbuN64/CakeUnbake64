@@ -160,6 +160,7 @@ and a name has the same declaration everywhere (cached in the `header.names` kin
 | offsets | `Site(...)`; `named_offset(name: str) -> int \| None`; `registry(headers: Mapping[str, str]) -> Headers`; `sites(base: Headers, text: str, directives: str="", path: str="") -> list[Site]` (a field named for an offset, `f_A4` `pad55` `unk10` `field_1C` `zeroAC` `flag20` `off8`, must sit there under the headers' o32 big-endian layout; unions, records with a preprocessor line, counted pads and names out of order are not judged) |
 | layouts | `Record(...)`; `field_type(width: int, kinds: set[str], pointer: bool) -> tuple[str, str]`; `collect(root: Path, version: str) -> list[Function]`; `infer(root: Path, version: str, functions: Iterable[Function] \| None=None, headers: Headers \| None=None, only: Collection[str] \| None=None) -> Json`; `read_functions(path: Path) -> list[str]`; `compare(headers: Headers, tag: str, fields: list[Json]) -> tuple[list[Json], Json]`; `parse_requests(text: str) -> list[Json]`; `settle(requests: list[Json], inferred: Json, headers: Headers) -> Json`; `text_view(inferred: Json, only: set[str] \| None=None) -> str`; `types_command(params: Json) -> Json` (`unbake types`: only proposes layouts from the assembly of one version, diffs them with the C headers and says which open header requests the evidence answers; writes no tracked file) |
 | view | `pin(snapshot: Snapshot, path: str) -> str`; `directives(content: bytes) -> tuple[tuple[bytes, bytes], ...]`; `headers(snapshot: Snapshot, unit: UnitSpec, argv: Sequence[str]) -> tuple[tuple[str, ...], tuple[str, ...]]`; `asked(snapshot: Snapshot, unit: UnitSpec, argv: Sequence[str]) -> dict[str, str]`; `closure(snapshot: Snapshot, unit: UnitSpec, version: str) -> tuple[tuple[str, str], ...]`; `search(snapshot: Snapshot, version: str) -> list[str]`; `get(snapshot: Snapshot, unit: UnitSpec, version: str, recipe: Recipe, *, lines: bool=True) -> SourceView`; `stored(config: Config, unit: str, version: str, key: str) -> SourceView \| None`; `all_versions(snapshot: Snapshot, unit: UnitSpec, recipe: Recipe, versions: Sequence[str]) -> dict[str, SourceView]`; `active_lines(view: SourceView, path: str) -> dict[int, str]`; `diagnostic(snapshot: Snapshot, unit: UnitSpec, version: str, recipe: Recipe, text: str) -> str` |
+| mapfill | `records(lines: Iterable[str]) -> Iterable[tuple[int, int, int]]`; `zero_spans(lines: Iterable[str], image: bytes) -> blobs.Spans`; `data_fill(fill: blobs.Spans, data: blobs.Spans, exact: blobs.Spans) -> tuple[int, int]` |
 
 Removed public functions: `store.claim`, `store.ledger_append`, `store.ledger`, `publish.publish`, `publish.repair`, `queue.*`, `search.run`, `report.next_action`, `build.init`, `build.setup`.
 
@@ -303,6 +304,7 @@ Tracked generated files (`unbake sync`; each starts with the stamp `generated fr
 - pads: 160
 - leftover: 260
 - linkfill: 260
+- mapfill: 60
 - ledger: 160
 - fillaudit: 110
 - merge: 260
