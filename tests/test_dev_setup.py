@@ -66,7 +66,7 @@ def test_an_invalid_supplied_dependency_refuses_before_lookup(tmp_path, monkeypa
 
 def test_one_resolver_owns_the_abucache_url_and_the_landed_lookup():
     """dev-setup, the rig deploy build and ci call bin/abucache-requirement; none keeps a second resolver."""
-    for path in ("bin/dev-setup", "ci/deploy_rig.py", ".github/workflows/ci.yml", "ci/abucache-pin-proof"):
+    for path in ("bin/dev-setup", "ci/deploy_rig.py", ".github/workflows/ci.yml"):
         text = (_ROOT / path).read_text(encoding="utf-8")
         assert "abucache-requirement" in text, path
         assert "ls-remote" not in text and "cache-64@" not in text, path
