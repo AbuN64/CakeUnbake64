@@ -49,10 +49,10 @@ def _sized(config: Any, v: str, table: Mapping[str, Any]) -> dict[str, Any]:
     """`table` with a missing size taken from the ROM: a name of a code or data segment holds the bytes up to the next
     name's address, the last one up to its segment's end; a name in a bin segment holds none, and a size the file gives
     is cut at its segment's end. Every byte from a segment's first name on is counted once, whatever the names in
-    between."""
+    between. A `label` row names a place inside a piece: it ends no other name."""
     cuts = import_module("unbake.versions").segments(config, v)
     kinds = [s.kind for s in config.project.version[v].segments]
-    starts = sorted({row[1] for row in table.values() if row[1] is not None})
+    starts = sorted({row[1] for row in table.values() if row[1] is not None and row[3] != "label"})
     out = dict(table)
     for name, (vram, rom, size, kind) in table.items():
         if rom is None:

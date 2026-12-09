@@ -226,6 +226,16 @@ def test_explicit_sizes_are_clamped_and_a_bin_segment_earns_nothing(tmp_path):
     assert facts["ok"][2] == 0x40 and facts["gap"][2] == 0  # retained is bin
 
 
+def test_a_label_inside_a_function_does_not_end_the_function(tmp_path):
+    config = _config(tmp_path)
+    table = _table(
+        f=(0x1000, None, "func"), inner=(0x1040, None, "label"), g=(0x1100, None, "func"), d=(0x1200, None, "data")
+    )
+    facts = report._sized(config, "v", table)
+    assert facts["f"][2] == 0x100  # up to g, not up to the label inside it
+    assert facts["g"][2] == 0x100  # up to d
+
+
 def test_credit_never_exceeds_the_non_bin_bytes(tmp_path):
     config = _config(tmp_path)
     table = _table(
