@@ -800,7 +800,7 @@ def test_the_facts_are_read_from_the_version_folder_config_toml_names(
 ) -> None:
     """A tree that spells `versions_root = "Versions"` and `folder = "UsRev1"` (the ragewars-decomp tree) keeps its
     facts in Versions/UsRev1/, and every reader of them (sync, report, build) must look there, never in versions/us-rev1."""
-    monkeypatch.setattr(configuration, "_FOLDERS", {})
+    monkeypatch.setattr(configuration, "_FOLDERS", {}, raising=False)  # absent before the folder key existed
     monkeypatch.setattr(configuration, "_ROOTS", {})
     _load(tmp_path, _named_folder(RW, "us-rev1", "UsRev1") + '\n[layout]\nversions_root = "Versions"\n')
     assert symbols.path("us-rev1") == "Versions/UsRev1/symbol_addrs.txt"
