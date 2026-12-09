@@ -181,7 +181,7 @@ def test_unmarked_unit_in_the_asm_home_outside_every_library_stays_without_credi
 
 
 def test_unit_the_project_names_handwritten_earns_exact_credit_with_no_splat_output(tmp_path):
-    """A fresh clone has no extracted assembly: the config.toml [cheat] handwritten fact gives the credit the mark would."""
+    """A fresh clone has no extracted assembly: the [cheat] handwritten fact gives the credit the mark would."""
     cfg = _boot_entry(tmp_path, marked=False)
     cfg.project.cheat = {"asm_home": ["src/boot/"], "handwritten": ["f"]}
     held = tree.capture(cfg)
