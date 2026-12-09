@@ -13,7 +13,7 @@ import psutil
 import pytest
 
 from unbake import config as configuration
-from unbake import contracts
+from unbake import contracts, symbols
 from unbake.contracts import Refusal
 
 
@@ -793,6 +793,20 @@ def test_a_version_folder_is_one_name_no_other_version_holds(tmp_path: Path, mon
     assert _keys(_refusal(_load, tmp_path, twice)) == {"config.file"}
     for bad in ("a/b", "..", "."):
         assert _keys(_refusal(_load, tmp_path, _named_folder(RW, "us", bad))) == {"config.schema"}
+
+
+def test_the_facts_are_read_from_the_version_folder_config_toml_names(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A tree that spells `versions_root = "Versions"` and `folder = "UsRev1"` (the ragewars-decomp tree) keeps its
+    facts in Versions/UsRev1/, and every reader of them (sync, report, build) must look there, never in versions/us-rev1."""
+    monkeypatch.setattr(configuration, "_FOLDERS", {})
+    monkeypatch.setattr(configuration, "_ROOTS", {})
+    _load(tmp_path, _named_folder(RW, "us-rev1", "UsRev1") + '\n[layout]\nversions_root = "Versions"\n')
+    assert symbols.path("us-rev1") == "Versions/UsRev1/symbol_addrs.txt"
+    assert symbols.aliases_path("us-rev1") == "Versions/UsRev1/aliases.txt"
+    assert symbols.earlier_path("us-rev1") == "Versions/UsRev1/earlier_build_symbols.txt"
+    assert symbols.path("us") == "Versions/us/symbol_addrs.txt"
 
 
 def test_a_row_directory_must_sit_under_a_configured_source_root() -> None:
