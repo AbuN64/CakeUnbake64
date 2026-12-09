@@ -134,6 +134,7 @@ blobs = ["${blobs}"]  # a facts file that changes the counting: when it differs,
 source = ["src", "include"]
 declaration_files = '\.(h|H)$'  # a header under a source root in infra: declaration-only edits are not infrastructure
 asm_home = ["src/sdk/"]  # path prefixes where a new `.s` may be added if every global symbol it defines is handwritten
+handwritten = []  # names of handwritten assembly functions, a fact of the project: a tree with no splat output earns the credit splat's marker gives
 source_suffix = '\.(c|C|CPP|cpp|h|H|inc)$'
 makefile_row = '^(FILE|CPPFLAGS|CFLAGS)\.src/[^ ]+ :='
 added = [

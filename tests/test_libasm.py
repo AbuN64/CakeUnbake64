@@ -180,6 +180,23 @@ def test_unmarked_unit_in_the_asm_home_outside_every_library_stays_without_credi
     assert all(not r.exact and not r.kept for r in credits)
 
 
+def test_unit_the_project_names_handwritten_earns_exact_credit_with_no_splat_output(tmp_path):
+    """A fresh clone has no extracted assembly: the config.toml [cheat] handwritten fact gives the credit the mark would."""
+    cfg = _boot_entry(tmp_path, marked=False)
+    cfg.project.cheat = {"asm_home": ["src/boot/"], "handwritten": ["f"]}
+    held = tree.capture(cfg)
+    credits = report.build_credits(
+        list(cfg.project.versions), held, held.symbols, frozenset({"a", "b"}), {}, frozenset()
+    )
+    assert all(r.exact and r.kept == 16 for r in credits)
+    cfg.project.cheat = {"asm_home": ["src/boot/"], "handwritten": ["other"]}
+    held = tree.capture(cfg)
+    credits = report.build_credits(
+        list(cfg.project.versions), held, held.symbols, frozenset({"a", "b"}), {}, frozenset()
+    )
+    assert all(not r.exact and not r.kept for r in credits)
+
+
 def test_scan_reads_the_entry_macros_of_sys_asm_h_as_global_definitions():
     text = (
         "#include <sys/asm.h>\n.set noreorder\n.section .text\n"

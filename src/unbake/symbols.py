@@ -289,8 +289,11 @@ HANDWRITTEN = "/* Handwritten function */"  # what splat writes above the extrac
 
 
 def handwritten(config: Config, version: str, name: str) -> bool:
-    """Whether the project's extracted assembly marks `name` as handwritten in `version`: its bytes are no compiler's
-    output, so no C for it is judged by how closely a compiler's code agrees with them."""
+    """Whether `name` is handwritten in `version`: its bytes are no compiler's output, so no C for it is judged by how
+    closely a compiler's code agrees with them. Either the project's config.toml [cheat] handwritten names it (a fact,
+    which a clone without splat output holds too) or the project's extracted assembly carries splat's mark."""
+    if name in configuration.cheat(config.project)["handwritten"]:
+        return True
     return HANDWRITTEN in _asm(config, version, name)
 
 
