@@ -7,11 +7,12 @@ from typing import Any
 
 from abucache import stages
 
+from unbake import config as configuration
 from unbake import report
 
 
 def overview_path(version: str) -> str:
-    return f"docs/overview-{version}.svg"
+    return f"{configuration.docs()}/overview-{version}.svg"
 
 
 # colours: q0 is no draft, q10 is exact, q1..q9 spread the drafts by score

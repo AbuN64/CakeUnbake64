@@ -6,6 +6,10 @@
   "schema": {
    "const": 2
   },
+  "docs": {
+   "type": "string",
+   "pattern": "^[^/.][^/]*$"
+  },
   "carts": {
    "type": "array",
    "items": {
@@ -318,6 +322,7 @@
  },
  "required": [
   "schema",
+  "docs",
   "carts"
  ],
  "additionalProperties": false

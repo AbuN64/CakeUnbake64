@@ -245,6 +245,12 @@ def root(kind: str) -> str:
     return (_ROOTS.get(kind) or (load_resource("repo.toml")["layout"][f"{kind}_root"],))[0]
 
 
+def docs() -> str:
+    """The folder of the published maps and the README overview image (layout `docs`, default docs), as of the last
+    project loaded; no generator spells it itself."""
+    return (_ROOTS.get("docs") or (load_resource("repo.toml")["layout"]["docs"],))[0]
+
+
 _FOLDERS: dict[str, str] = {}  # the loaded project's version id -> the folder its config.toml names (absent: the id)
 
 
@@ -274,6 +280,7 @@ def use_layout(rows: Mapping[str, Any]) -> tuple[str, ...]:
     """Make ROWS (a whole [layout]) the roots `source_roots`, `header_roots` and `root` answer; its source roots."""
     _ROOTS["source_roots"], _ROOTS["header_roots"] = tuple(rows["source_roots"]), tuple(rows["header_roots"])
     _ROOTS.update({kind: (rows[f"{kind}_root"],) for kind in BUILD_ROOTS})
+    _ROOTS["docs"] = (rows["docs"],)
     return _ROOTS["source_roots"]
 
 

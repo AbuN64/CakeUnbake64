@@ -202,6 +202,10 @@
      "type": "string",
      "pattern": "^[^/.][^/]*$"
     },
+    "docs": {
+     "type": "string",
+     "pattern": "^[^/.][^/]*$"
+    },
     "unused_root": {
      "type": "string",
      "pattern": "^[^/.][^/]*$"
@@ -255,6 +259,7 @@
     "library_source",
     "module_cap",
     "unused_root",
+    "docs",
     "asm_root",
     "build_root",
     "roms_root",

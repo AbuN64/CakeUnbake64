@@ -326,6 +326,10 @@
      "type": "string",
      "pattern": "^[^/.][^/]*$"
     },
+    "docs": {
+     "type": "string",
+     "pattern": "^[^/.][^/]*$"
+    },
     "unused_root": {
      "type": "string",
      "pattern": "^[^/.][^/]*$"

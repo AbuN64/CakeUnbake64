@@ -120,7 +120,7 @@ def _map(config: Any, tree: Any, current: Json, version: str, lines: dict[tuple[
 
 def map_path(version: str) -> str:
     """Where a version's published map lives, beside its overview image."""
-    return f"docs/map-{version}.json"
+    return f"{configuration.docs()}/map-{version}.json"
 
 
 def maps(config: Any, tree: Any, current: Json) -> dict[str, Json]:
@@ -139,7 +139,7 @@ def document(config: Any, tree: Any, current: Json) -> Json:
         if "rom_size" not in row:
             raise Refusal(Finding("report.rom", "progress.json requires the ROM byte partition", versions=(version,)))
         carts.append(_cart(config, version, row))
-    return {"schema": 2, "carts": carts}
+    return {"schema": 2, "docs": configuration.docs(), "carts": carts}
 
 
 def _cart(config: Any, version: str, row: Json) -> Json:

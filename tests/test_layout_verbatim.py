@@ -14,7 +14,7 @@ import pytest
 from unbake import build, config, symbols, typeplan, windows
 
 SRC = Path(__file__).resolve().parents[1] / "src" / "unbake"
-FOLDERS = ("src", "include", "sdk", "asm", "versions", "roms", "build", "assets")
+FOLDERS = ("src", "include", "sdk", "asm", "versions", "roms", "build", "assets", "docs")
 BARE = re.compile(rf"^({'|'.join(FOLDERS)})$")
 LEADING = re.compile(rf"^({'|'.join(FOLDERS)})/")
 FOLDS = {"upper", "lower", "casefold"}

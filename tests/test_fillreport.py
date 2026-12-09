@@ -8,6 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from unbake import config as configuration
 from unbake import fillaudit, linkfill, objectplan, progress, report, versions
 from unbake.contracts import Refusal, sha256
 from unbake.linkfill import Fill
@@ -101,6 +102,24 @@ def test_progress_cart_carries_the_linker_fill_beside_code_not_in_it(tmp_path, m
             "untyped": {"rows": 0, "bytes": 0},
         },
     } and part["unknown"] == {"bytes": 0}
+
+
+@pytest.mark.parametrize(("layout", "folder"), [(None, "docs"), ('[layout]\ndocs = "Docs"\n', "Docs")])
+def test_progress_document_names_the_docs_folder_of_the_maps(tmp_path, monkeypatch, layout, folder):
+    monkeypatch.setattr(progress, "_header", lambda config, version: {})
+    row = {**_bucket(code_total=400, code_matched=100, linker_fill_total=24), "functions_total": 0}
+    row |= {"platform_total": 64, "rom_size": 488, "data_total": 0, "data_matched": 0}
+    row |= {"blobs_total": 0, "blobs_decoded": 0, "unknown_total": 0}
+    config = _config(tmp_path)
+    config.project.version["us"].meta = {}
+    if layout:
+        (tmp_path / "config.toml").write_text(layout, encoding="utf-8")
+    configuration.use_layout(configuration.layout_at(tmp_path))
+    try:
+        document = progress.document(config, None, {"versions": {"us": row}})
+    finally:
+        configuration.use_layout(configuration.load_resource("repo.toml")["layout"])
+    assert document["docs"] == folder
 
 
 def test_progress_refuses_classes_that_do_not_sum_to_the_rom(tmp_path, monkeypatch):

@@ -239,6 +239,21 @@ def test_readme_embeds_the_overview_of_the_readme_map(tmp_path, link, href):
     assert (f'<a href="{href}">{image}</a>' if href else image) in out
 
 
+@pytest.mark.parametrize(("layout", "folder"), [(None, "docs"), ('[layout]\ndocs = "Docs"\n', "Docs")])
+def test_readme_image_path_follows_the_docs_key(tmp_path, layout, folder):
+    config, current = _readme_case(tmp_path)
+    config.project.readme_map, config.project.readme_map_link = "us", None
+    config.project.readme_map_repo = None
+    if layout:
+        (tmp_path / "config.toml").write_text(layout, encoding="utf-8")
+    configuration.use_layout(configuration.layout_at(tmp_path))
+    try:
+        out = report.readme("<!-- progress -->\n<!-- /progress -->", config, current)
+    finally:
+        configuration.use_layout(configuration.load_resource("repo.toml")["layout"])
+    assert f'<img src="{folder}/overview-us.svg" width="720">' in out
+
+
 def test_readme_outside_markers_untouched(tmp_path):
     config, current = _readme_case(tmp_path)
     settings = configuration.load_resource("repo.toml")["readme"]
@@ -579,6 +594,7 @@ def test_report_publishes_schema2_and_next_from_the_same_credit_rows(published_c
     configuration.validate("progress", document, "progress.json")
     configuration.validate("result.report", result, "report")
     assert document["schema"] == 2
+    assert document["docs"] == "docs"
     cart = document["carts"][0]
     assert cart["functions"] == {"matched": 1, "fuzzy": 1, "total": 3}
     part = cart["partition"]

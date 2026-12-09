@@ -111,6 +111,7 @@ roms_root = "roms"  # the base ROMs, roms/baserom.<version>.z64
 versions_root = "versions"  # the per-version facts, versions/<version>/ (splat.yaml, symbol_addrs.txt)
 asm_include_root = "include"  # the macro folder splat writes inside asm/<version>/
 assets_root = "assets"  # the binary assets the link script places, assets/<name>.bin
+docs = "docs"  # the folder of the published maps and the README overview image, docs/map-<version>.json
 unused_root = "unused"  # where data nothing reads keeps its C, numbered and address names allowed (leftover.py)
 region_gap = 16  # most bytes between two rows of one contiguous region (leftover.regions)
 module_cap = 32  # most functions an inferred module holds
