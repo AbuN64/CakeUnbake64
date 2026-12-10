@@ -1053,3 +1053,14 @@ def test_struct_returns_index_names_by_value_definitions(snapshot, monkeypatch):
 def test_value_alias_directive():
     found = policy.text_findings("src/a.c", "#define f f_value\n#define g h\n", False)
     assert [(x.key, x.line) for x in found if x.key == "source.value-alias"] == [("source.value-alias", 1)]
+
+
+def test_decomp_stages_declare_the_four_ordered_stages() -> None:
+    stages = policy.decomp_stages()
+    assert [(s["number"], s["id"], s["name"], s["label"]) for s in stages] == [
+        (1, "map", "Stage 1 Map", "Map"),
+        (2, "data", "Stage 2 Data", "Data"),
+        (3, "blobs", "Stage 3 Blobs", "Blobs"),
+        (4, "code", "Stage 4 Code", "Code"),
+    ]
+    assert all(isinstance(s["goal"], str) and s["goal"] for s in stages)

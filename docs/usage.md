@@ -27,6 +27,13 @@ The host file is never edited by hand.
 
 ## Work
 
+Decompilation proceeds in four ordered stages:
+
+1. **Stage 1 Map**: function map to near 100% while decompiling as we go.
+2. **Stage 2 Data**: data alongside code until data hits 100%.
+3. **Stage 3 Blobs**: blobs alongside code until blobs hit 100%.
+4. **Stage 4 Code**: remaining code to 100%.
+
 The source tree is the layout. A file owns the functions and data it defines, in the order it defines them, and a
 name still behind `INCLUDE_ASM(SEG, NAME)`, `INCLUDE_DATA(SEG, NAME)`, `INCLUDE_RODATA(SEG, NAME)` or
 `INCLUDE_BSS(SEG, NAME, SIZE)` belongs to the file that holds the line. `SEG` is the segment name, so moving a line

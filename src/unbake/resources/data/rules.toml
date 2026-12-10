@@ -373,3 +373,32 @@ reach = 4096  # bytes around a blob row the change touches: its untyped neighbou
 
 [audit.generated]
 paths = ['README.md', 'docs/map-*.json', 'docs/*.map.json', 'progress.json']
+
+# Standardized four-stage decompilation process.
+[[stage]]
+number = 1
+id = "map"
+name = "Stage 1 Map"
+label = "Map"
+goal = "Function map to near 100% while decompiling as we go."
+
+[[stage]]
+number = 2
+id = "data"
+name = "Stage 2 Data"
+label = "Data"
+goal = "Data alongside code until data hits 100%."
+
+[[stage]]
+number = 3
+id = "blobs"
+name = "Stage 3 Blobs"
+label = "Blobs"
+goal = "Blobs alongside code until blobs hit 100%."
+
+[[stage]]
+number = 4
+id = "code"
+name = "Stage 4 Code"
+label = "Code"
+goal = "Remaining code to 100%."

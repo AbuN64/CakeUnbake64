@@ -1940,3 +1940,8 @@ def _audit(params: Json) -> Json:
         "warnings": counts(added_warnings),
         "naming_debt": naming_baseline.by_file(naming_debt),
     }
+
+
+def decomp_stages() -> tuple[dict[str, Any], ...]:
+    """The four standardized decompilation stages declared in rules.toml, in order."""
+    return tuple(config.load_resource("rules.toml")["stage"])

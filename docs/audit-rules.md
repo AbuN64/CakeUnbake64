@@ -14,6 +14,15 @@ exits 0 and never blocks. Severity is fixed per rule by its certainty, below; no
 A Warn is standardized, not ignored: the sweep records every Warn a change adds, and a card resolves each one its change
 adds or states the reason in the commit message.
 
+## Decompilation stages
+
+Every Unbake project follows four ordered stages (declared in `rules.toml` `[[stage]]`):
+
+1. **Stage 1 Map**: Function map to near 100% while decompiling as we go.
+2. **Stage 2 Data**: Data alongside code until data hits 100%.
+3. **Stage 3 Blobs**: Blobs alongside code until blobs hit 100%.
+4. **Stage 4 Code**: Remaining code to 100%.
+
 ## Rules
 
 | Code | Severity | Refuses/warns when a change adds |
